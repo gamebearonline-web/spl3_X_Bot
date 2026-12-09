@@ -105,37 +105,7 @@ jobs:
             echo "❌ /tmp/Thumbnail.png NOT FOUND"
           fi
 
-      # ======================
-      # ★ artifact アップロード（画像 + JSON）
-      # ======================
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: post-image
-          path: |
-            /tmp/Thumbnail.png
-            /tmp/schedule.json
-
-      # ======================
-      # ★ artifact ダウンロード
-      # ======================
-      - name: Download artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: post-image
-          path: post-image
-
-      # ======================
-      # ✅ デバッグ（artifact 確認 + ハッシュ）※ここが今回落ちてたので修正済み
-      # ======================
-      - name: Debug - list post-image
-        run: |
-          ls -la post-image
-          echo "=== find files ==="
-          find post-image -maxdepth 3 -type f -print
-          echo "=== hashes (post-image) ==="
-          sha256sum post-image/Thumbnail.png || true
-          sha256sum post-image/schedule.json || true
+     
 
       # ======================
       # ★ Misskey 投稿
@@ -144,6 +114,6 @@ jobs:
         env:
           MISSKEY_TOKEN: ${{ secrets.MISSKEY_TOKEN }}
           MISSKEY_API: ${{ secrets.MISSKEY_URL }}/api
-          IMAGE_PATH: post-image/Thumbnail.png
-          SCHEDULE_JSON: post-image/schedule.json
+          IMAGE_PATH: /tmp/Thumbnail.png
+          SCHEDULE_JSON: /tmp/schedule.json
         run: python post_misskey.py
